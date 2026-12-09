@@ -1,0 +1,73 @@
+name: Prepare signed release bundle
+
+'on':
+    workflow_dispatch:
+        inputs:
+            release_tag:
+                description: Existing release tag to build (no publication)
+                required: true
+                type: string
+                default: v2.0.2
+
+permissions:
+    contents: read
+
+jobs:
+    bundle:
+        if: ${{ github.repository == 'MakeACake-Studios/cloud-minecraft' }}
+        runs-on: ubuntu-latest
+        # Configure this protected environment and its signing secrets before use.
+        environment: central-release
+        steps:
+            - uses: actions/checkout@v6
+              with:
+                  ref: ${{ inputs.release_tag }}
+                  fetch-depth: 0
+                  persist-credentials: false
+
+            - name: Validate release source
+              env:
+                  RELEASE_TAG: ${{ inputs.release_tag }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  version="$(sed -n 's/^version=//p' gradle.properties)"
+                  group="$(sed -n 's/^group=//p' gradle.properties)"
+                  [[ "$version" == "2.0.2" ]]
+                  [[ "$version" != *SNAPSHOT* ]]
+                  [[ "$group" == "io.github.MakeACake-Studios" ]]
+                  [[ "$RELEASE_TAG" == "v${version}" ]]
+                  git show-ref --verify --quiet "refs/tags/${RELEASE_TAG}"
+                  [[ "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")" == "$(git rev-parse HEAD)" ]]
+                  [[ -z "$(git status --porcelain --untracked-files=all)" ]]
+
+            - name: Set up JDK
+              uses: actions/setup-java@v5
+              with:
+                  distribution: temurin
+                  java-version: 21
+
+            - uses: gradle/actions/setup-gradle@v6
+              with:
+                  cache-read-only: true
+
+            - name: Build signed Central Portal bundle (no upload to Central)
+              env:
+                  ORG_GRADLE_PROJECT_signingKey: ${{ secrets.PUBLISHING_SIGNING_KEY }}
+                  ORG_GRADLE_PROJECT_signingPassword: ${{ secrets.PUBLISHING_SIGNING_PASSWORD }}
+              shell: bash
+              run: |
+                  set -euo pipefail
+                  if [[ -z "$ORG_GRADLE_PROJECT_signingKey" || -z "$ORG_GRADLE_PROJECT_signingPassword" ]]; then
+                      echo "::error::Configure PUBLISHING_SIGNING_KEY and PUBLISHING_SIGNING_PASSWORD in the central-release environment."
+                      exit 1
+                  fi
+                  ./gradlew clean build makeReleaseCentralPortalBundle --no-daemon
+
+            - name: Upload signed bundle artifact
+              uses: actions/upload-artifact@v6
+              with:
+                  name: central-portal-${{ inputs.release_tag }}
+                  path: build/centralPortalPublishing/bundles/release.zip
+                  if-no-files-found: error
+                  retention-days: 7

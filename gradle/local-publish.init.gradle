@@ -4,7 +4,7 @@ gradle.projectsEvaluated {
     if (root.findProject(':cloud-minecraft-bom') == null) {
         return // Included build logic is not a library publication.
     }
-    def selector = 'publishAllPublicationsToBetterCloudLocalRepository'
+    def selector = 'publishAllPublicationsToCloudLocalRepository'
     if (gradle.startParameter.taskNames.empty ||
         !gradle.startParameter.taskNames.every { it.tokenize(':').last() == selector }) {
         throw new GradleException("This init script only supports ${selector}; remote publication is forbidden.")
@@ -15,7 +15,7 @@ gradle.projectsEvaluated {
             signing.required = false
         }
     }
-    def destination = root.layout.buildDirectory.dir('bettercloud-local-repo').get().asFile.canonicalFile
+    def destination = root.layout.buildDirectory.dir('cloud-local-repo').get().asFile.canonicalFile
     gradle.taskGraph.whenReady { graph ->
         graph.allTasks.each { task ->
             if (task instanceof org.gradle.api.publish.maven.tasks.PublishToMavenLocal) {
