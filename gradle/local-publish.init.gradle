@@ -1,0 +1,32 @@
+// Development-only publication. Normal builds retain the upstream release safeguards.
+gradle.projectsEvaluated {
+    def root = gradle.rootProject
+    if (root.findProject(':cloud-minecraft-bom') == null) {
+        return // Included build logic is not a library publication.
+    }
+    def selector = 'publishAllPublicationsToBetterCloudLocalRepository'
+    if (gradle.startParameter.taskNames.empty ||
+        !gradle.startParameter.taskNames.every { it.tokenize(':').last() == selector }) {
+        throw new GradleException("This init script only supports ${selector}; remote publication is forbidden.")
+    }
+    gradle.startParameter.excludedTaskNames += ['requireClean', 'requireTagged']
+    root.allprojects {
+        plugins.withId('signing') {
+            signing.required = false
+        }
+    }
+    def destination = root.layout.buildDirectory.dir('bettercloud-local-repo').get().asFile.canonicalFile
+    gradle.taskGraph.whenReady { graph ->
+        graph.allTasks.each { task ->
+            if (task instanceof org.gradle.api.publish.maven.tasks.PublishToMavenLocal) {
+                throw new GradleException('This init script cannot publish to the shared Maven local repository.')
+            }
+            if (task instanceof org.gradle.api.publish.maven.tasks.PublishToMavenRepository) {
+                def url = task.repository.url
+                if (url.scheme != 'file' || new File(url).canonicalFile != destination) {
+                    throw new GradleException("Publication outside ${destination} is forbidden.")
+                }
+            }
+        }
+    }
+}

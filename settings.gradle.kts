@@ -48,7 +48,7 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "cloud-minecraft"
+rootProject.name = "bettercloud-minecraft"
 
 include("cloud-minecraft-bom")
 

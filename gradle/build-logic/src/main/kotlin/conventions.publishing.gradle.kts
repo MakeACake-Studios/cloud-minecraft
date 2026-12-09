@@ -12,17 +12,32 @@ if (!name.endsWith("-bom")) {
 }
 
 indra {
-    github("Incendo", "cloud-minecraft") {
+    github("MakeACake-Studios", "bettercloud-minecraft") {
         ci(true)
     }
     mitLicense()
 
     configurePublications {
         pom {
+            name.set("BetterCloud Minecraft - ${project.name}")
+            description.set("BetterCloud Minecraft, an independent fork of Incendo Cloud Minecraft integrations")
+            organization {
+                name.set("MakeACake Studios")
+                url.set("https://github.com/MakeACake-Studios")
+            }
             developers {
                 jmp()
                 city()
             }
+        }
+    }
+}
+
+publishing {
+    repositories {
+        maven {
+            name = "BetterCloudLocal"
+            url = rootProject.layout.buildDirectory.dir("bettercloud-local-repo").get().asFile.toURI()
         }
     }
 }
