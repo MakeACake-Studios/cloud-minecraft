@@ -7,7 +7,7 @@ name: Prepare signed release bundle
                 description: Existing release tag to build (no publication)
                 required: true
                 type: string
-                default: v2.0.2
+                default: v2.0.2-central.1
 
 permissions:
     contents: read
@@ -35,8 +35,8 @@ jobs:
                   group="$(sed -n 's/^group=//p' gradle.properties)"
                   [[ "$version" == "2.0.2" ]]
                   [[ "$version" != *SNAPSHOT* ]]
-                  [[ "$group" == "io.github.MakeACake-Studios" ]]
-                  [[ "$RELEASE_TAG" == "v${version}" ]]
+                  [[ "$group" == "io.github.makeacake-studios" ]]
+                  [[ "$RELEASE_TAG" == "v${version}" || "$RELEASE_TAG" == "v${version}-central.1" ]]
                   git show-ref --verify --quiet "refs/tags/${RELEASE_TAG}"
                   [[ "$(git rev-parse "refs/tags/${RELEASE_TAG}^{commit}")" == "$(git rev-parse HEAD)" ]]
                   [[ -z "$(git status --porcelain --untracked-files=all)" ]]

@@ -36,9 +36,10 @@ compatibility.
 
 ## Local artifacts
 
-The configured Maven group is `io.github.MakeACake-Studios` (case-sensitive).
-This is not a claim that the namespace has been verified with Maven Central or
-that these artifacts are available there. See [RELEASING.md](RELEASING.md) for
+The configured Maven group is `io.github.makeacake-studios` (case-sensitive),
+the verified namespace reported by the maintainer. Portal verification has not
+been independently checked here, and this does not claim that these artifacts
+are available on Maven Central. See [RELEASING.md](RELEASING.md) for
 signing, namespace verification, and the manually triggered release preparation
 workflow. Remote publication requires a separate explicit decision; the local
 development command below does not publish remotely.
@@ -68,8 +69,8 @@ repositories {
 }
 
 dependencies {
-    implementation(platform("io.github.MakeACake-Studios:cloud-minecraft-bom:2.0.2"))
-    implementation("io.github.MakeACake-Studios:cloud-paper")
+    implementation(platform("io.github.makeacake-studios:cloud-minecraft-bom:2.0.2"))
+    implementation("io.github.makeacake-studios:cloud-paper")
 }
 ```
 

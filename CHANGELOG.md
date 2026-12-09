@@ -19,7 +19,7 @@ the three original commits were cherry-picked with attribution.
 
 ### Distribution
 
-- Prepared coordinates: `io.github.MakeACake-Studios:cloud-*:2.0.2`.
+- Prepared coordinates: `io.github.makeacake-studios:cloud-*:2.0.2`.
 - Java packages remain `org.incendo.cloud.*`; Cloud Core remains the official
   `org.incendo:cloud-core:2.1.0` dependency.
 - Original MIT license and copyright notices are preserved.
